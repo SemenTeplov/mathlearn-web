@@ -9,6 +9,7 @@
 // Запуск: npm run smoke            (перед этим npm run build)
 //         npm run smoke:browser    (--browser: ещё 11 проверок в headless Chromium)
 //         SMOKE_PORT=4180 npm run smoke
+//         CHROMIUM=google-chrome npm run smoke:browser   (браузер в CI)
 
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
@@ -49,7 +50,8 @@ async function waitForServer(child) {
 /** Прогоняет браузерные проверки dist на том же сервере (verify-dist.mjs + CDP). */
 function runBrowserCheck() {
     return new Promise((resolve) => {
-        const child = spawn(process.execPath, [join('scripts', 'verify-dist.mjs'), '--url', BASE], {
+        const browserArgs = process.env.CHROMIUM ? ['--chromium', process.env.CHROMIUM] : [];
+        const child = spawn(process.execPath, [join('scripts', 'verify-dist.mjs'), '--url', BASE, ...browserArgs], {
             stdio: 'inherit'
         });
         child.on('close', (code) => resolve(code ?? 1));
